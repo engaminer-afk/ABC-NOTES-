@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<title>یادداشت ABC</title>
+<meta name="claude:search" content="A simple note-taking app that splits the phone screen into three panels labeled A, B and C, each with its own free-text area. Text saves automatically on the device. A button switches the panels between stacked rows and side-by-side columns. Similar to a split-screen notepad or scratchpad.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#e9edf2; --panel:#ffffff; --ink:#1b2430; --muted:#6b7684;
+  --a:#2f6fd6; --b:#1f9d6b; --c:#d8812a; --line:#d3dae3;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151c; --panel:#1a2230; --ink:#e6ebf2; --muted:#8d97a5;
+    --a:#6ea2f5; --b:#4cc79a; --c:#f0a45a; --line:#2a3443; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151c; --panel:#1a2230; --ink:#e6ebf2; --muted:#8d97a5;
+  --a:#6ea2f5; --b:#4cc79a; --c:#f0a45a; --line:#2a3443; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",sans-serif;
+  display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px}
+header h1{font-size:1rem;margin:0;font-weight:700}
+#toggle{font:inherit;font-size:.85rem;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px}
+#toggle:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 8px}
+main.cols{flex-direction:row-reverse}
+section{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;
+  background:var(--panel);border-radius:10px;overflow:hidden;
+  border-top:4px solid var(--k)}
+main.cols section{border-top-width:4px}
+section h2{margin:0;padding:4px 12px;font-size:1.4rem;font-weight:700;color:var(--k);
+  direction:ltr;text-align:left;line-height:1.3}
+textarea{flex:1;min-height:0;width:100%;resize:none;border:0;
+  background:transparent;color:var(--ink);font:inherit;font-size:1rem;
+  line-height:1.7;padding:4px 12px 12px}
+textarea::placeholder{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>یادداشت‌های من</h1>
+  <button id="toggle" type="button">ستونی</button>
+</header>
+<main id="board">
+  <section style="--k:var(--a)"><h2>A</h2><textarea dir="auto" data-key="A" placeholder="هر چیزی می‌خواهی بنویس…"></textarea></section>
+  <section style="--k:var(--b)"><h2>B</h2><textarea dir="auto" data-key="B" placeholder="هر چیزی می‌خواهی بنویس…"></textarea></section>
+  <section style="--k:var(--c)"><h2>C</h2><textarea dir="auto" data-key="C" placeholder="هر چیزی می‌خواهی بنویس…"></textarea></section>
+</main>
+<script>
+const P="abc-notes:";
+function get(k){try{return localStorage.getItem(P+k)}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(P+k,v)}catch(e){}}
+document.querySelectorAll("textarea").forEach(t=>{
+  const v=get(t.dataset.key); if(v!==null) t.value=v;
+  t.addEventListener("input",()=>set(t.dataset.key,t.value));
+});
+const board=document.getElementById("board"),btn=document.getElementById("toggle");
+function apply(m){board.classList.toggle("cols",m==="cols");btn.textContent=m==="cols"?"ردیفی":"ستونی";}
+let mode=get("layout")||"rows"; apply(mode);
+btn.addEventListener("click",()=>{mode=mode==="cols"?"rows":"cols";set("layout",mode);apply(mode);});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
